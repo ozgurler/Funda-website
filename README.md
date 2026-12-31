@@ -23,6 +23,6 @@ It needs Python 3 and nothing else. Update the "Last updated" date in the footer
 
 ## Publishing
 
-The site has no build step on the server. To host it with GitHub Pages, go to Settings, then Pages, choose "Deploy from a branch", pick `main` and the root folder. A custom domain such as fundaakpinar.com can be added on the same screen.
+The site is live at https://www.fundaakpinar.com and is hosted on Vercel. Every push to `main` redeploys it. There is no build step on the server: Vercel serves `index.html`, `portrait.jpg`, `robots.txt` and `sitemap.xml` as they are, and `.vercelignore` keeps `src/` out of the deployment.
 
-Once the domain is live, add a canonical link and a sharing image address to the page head in `src/build.py`.
+After a content change, run `python3 src/build.py`, update the date in `sitemap.xml`, then commit and push.
