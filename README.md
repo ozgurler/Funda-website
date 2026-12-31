@@ -8,6 +8,7 @@ The site is static and comes in three languages, each at its own address: Englis
 
 - `index.html`, `tr/index.html` and `de/index.html` are the finished pages, one per language. They are generated, so don't edit them by hand.
 - `portrait.jpg` is the portrait shown on the About page.
+- `favicon.svg`, `favicon.ico` and `apple-touch-icon.png` are the site icon for browser tabs, search results and phone home screens.
 - `src/build.py` holds all the content in three languages and writes the three pages.
 - `src/style.css` holds the design.
 

@@ -114,13 +114,26 @@ BASE='https://www.fundaakpinar.com'
 PATH={'en':'/','tr':'/tr/','de':'/de/'}
 OGL={'en':'en_US','tr':'tr_TR','de':'de_DE'}
 PERSON={"@context":"https://schema.org","@type":"Person","name":"Funda Akpınar","alternateName":["Funda Özgürler","Funda Özgürler Akpınar"],"honorificSuffix":"MD","jobTitle":"Developmental-Behavioral Pediatrician","worksFor":{"@type":"Hospital","name":"Ankara Bilkent City Hospital"},"affiliation":{"@type":"CollegeOrUniversity","name":"Hacettepe University"},"alumniOf":["Hacettepe University","Pamukkale University","Ankara University"],"knowsLanguage":["tr","en","de"],"award":"Martin Bax Poster Prize 2025, Society for the Study of Behavioural Phenotypes","knowsAbout":["Developmental-behavioral pediatrics","Early childhood development","Genetic conditions and neurodevelopment"],"address":{"@type":"PostalAddress","addressLocality":"Ankara","addressCountry":"TR"},"url":"https://www.fundaakpinar.com/","image":"https://www.fundaakpinar.com/portrait.jpg","sameAs":["https://orcid.org/0000-0002-4624-1382","https://tr.linkedin.com/in/funda-akpinar"]}
+# Structured data: her profile plus one ScholarlyArticle per paper. FULL holds the complete
+# author lists (from Crossref) for papers whose authors are shortened with … on the page.
+import html as _h
+PID=BASE+'/#person'
+PERSON.pop('@context',None)
+PERSON['@id']=PID
+FULL={"10.1136/bmjpo-2026-005365": ["Funda Akpinar", "Ayse Mete Yesil", "Gamze Hayran Turmus", "Emel Omercioglu", "Halise Metin Baz", "Selin Ince Acici", "Kezban Karabag", "Aysen Akbas", "Senay Guven Baysal", "Feyzullah Necati Arslan", "Nuran Celenk", "Derya Ay", "Evin Ilter Bahadur", "Zehra Vatansever", "Tugce Guzelkas", "Şeyma Kılınç", "Azize Buyukkoc", "Pelin Celik"], "10.1111/apa.70798": ["Funda Akpinar", "Begum Yilmaz", "Gamze Hayran Turmus", "Dilan Yesiloglu", "Gulsum Ozturk Emiral", "Aysun Kara", "Pelin Celik"], "10.12956/TJPD.2025.1123": ["Emel Ömercioğlu", "Funda Akpınar", "Gamze Hayran Turmuş", "Ayşe Mete Yeşil", "Gözde Şahin", "Pelin Çelik"], "10.4274/meandros.2066": ["Aziz Polat", "Funda Özgürler Akpınar", "Yasemin Işık Balcı", "Semra Acer", "Ali Koçyiğit", "Havva Evrengül"], "10.3928/00904481-20140325-05": ["Fatih Firinci", "Funda Özgürler", "Mustafa Dogan", "Ilker Devrim", "Tekin Nacaroglu", "Ali Kocyigit", "Emin Mete"]}
+def authors(p):
+    if '…' in p[1]: return [{'@id':PID} if n.split()[0]=='Funda' else {'@type':'Person','name':n} for n in FULL[p[5]]]
+    return [{'@id':PID} if '<strong>' in n else {'@type':'Person','name':n} for n in p[1].split(', ')]
+ARTICLES=[{'@type':'ScholarlyArticle','@id':'https://doi.org/'+p[5],'headline':p[2],'author':authors(p),'datePublished':str(p[0]),'isPartOf':{'@type':'Periodical','name':_h.unescape(p[3])},'url':'https://doi.org/'+p[5],'identifier':{'@type':'PropertyValue','propertyID':'DOI','value':p[5]}} for p in PUBS]
+GRAPH={'@context':'https://schema.org','@graph':[{'@type':'ProfilePage','@id':BASE+PATH[L],'url':BASE+PATH[L],'inLanguage':L,'dateModified':'2026-12-31','mainEntity':{'@id':PID}},PERSON]+ARTICLES}
 META=''.join([
+ '<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">\n',
  f'<link rel="canonical" href="{BASE}{PATH[L]}">',
  ''.join(f'<link rel="alternate" hreflang="{l}" href="{BASE}{PATH[l]}">' for l in LANGS),
  f'<link rel="alternate" hreflang="x-default" href="{BASE}/">\n',
  f'<meta property="og:type" content="profile"><meta property="og:title" content="Funda Akpınar, MD"><meta property="og:description" content="{DESC}"><meta property="og:url" content="{BASE}{PATH[L]}"><meta property="og:site_name" content="Funda Akpınar, MD"><meta property="og:locale" content="{OGL[L]}"><meta property="og:image" content="{BASE}/portrait.jpg"><meta property="og:image:width" content="800"><meta property="og:image:height" content="1000">\n',
  f'<meta name="twitter:card" content="summary"><meta name="twitter:title" content="Funda Akpınar, MD"><meta name="twitter:description" content="{DESC}"><meta name="twitter:image" content="{BASE}/portrait.jpg">\n',
- '<script type="application/ld+json">'+json.dumps(PERSON,ensure_ascii=False)+'</script>'])
+ '<script type="application/ld+json">'+json.dumps(GRAPH,ensure_ascii=False)+'</script>'])
 LANGSW=''.join(f'<a href="{PATH[l]}" hreflang="{l}" lang="{l}" aria-label="{n}"'+(' aria-current="true"' if l==L else '')+f'>{l.upper()}</a>' for l,n in (('en','English'),('tr','Türkçe'),('de','Deutsch')))
 ALT=T("Portrait of Funda Akpınar","Funda Akpınar’ın portresi","Porträt von Funda Akpınar")
 import os
