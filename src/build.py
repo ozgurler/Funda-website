@@ -1,5 +1,12 @@
-# Builds ../index.html from the content below and style.css. Run: python3 src/build.py
-def T(en,tr,de): return f'<span lang="en">{en}</span><span lang="tr">{tr}</span><span lang="de">{de}</span>'
+# Builds index.html, tr/index.html and de/index.html from the content below and style.css.
+# Run: python3 src/build.py
+import sys,os,subprocess,json
+LANGS=('en','tr','de')
+L=sys.argv[1] if len(sys.argv)>1 else None
+if L is None:  # no argument: build every language
+    for l in LANGS: subprocess.run([sys.executable,os.path.abspath(__file__),l],check=True)
+    sys.exit()
+def T(en,tr,de): return {'en':en,'tr':tr,'de':de}[L]
 F='<strong>Akpınar F</strong>'
 FA=' <span class="fa">'+T("First author","İlk yazar","Erstautorin")+'</span>'
 PUBS=[
@@ -99,28 +106,42 @@ FIGS=''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a,b in[
 CAP=T("Each bar is the share of children within that age group, so a pair does not add up to 100%.","Her çubuk, o yaş grubundaki çocukların oranını gösterir; bu nedenle iki çubuğun toplamı %100 etmez.","Jeder Balken zeigt den Anteil der Kinder innerhalb der jeweiligen Altersgruppe; ein Balkenpaar ergibt daher nicht 100\u00a0%.")
 ONGO=[(T("PhD, since 2022","Doktora, 2022’den beri","Promotion, seit 2022"),THESIS,T("Department of Genetics, Hacettepe University. Supervisor: Prof. G. Eda Utine","Genetik Anabilim Dalı, Hacettepe Üniversitesi. Danışman: Prof. Dr. G. Eda Utine","Institut für Genetik, Hacettepe-Universität. Betreuerin: Prof. G. Eda Utine")),
  (T("In press","Baskıda","Im Druck"),T("Early cognitive trajectories in children with 22q11.2 deletion syndrome: a retrospective longitudinal study","22q11.2 delesyon sendromlu çocuklarda erken bilişsel gelişim seyri: geriye dönük uzunlamasına bir çalışma","Frühe kognitive Entwicklungsverläufe bei Kindern mit 22q11.2-Deletionssyndrom: eine retrospektive Längsschnittstudie"),T("First author. Accepted by <i>Cognitive and Behavioral Neurology</i>, November 2026","İlk yazar. <i>Cognitive and Behavioral Neurology</i> dergisinde kabul edildi, Kasım 2026","Erstautorin. Angenommen von <i>Cognitive and Behavioral Neurology</i>, November 2026"))]
-DESC="Funda Akpınar, MD. Developmental-behavioral pediatrician at Ankara Bilkent City Hospital and PhD candidate in genetics at Hacettepe University. Research, publications and CV."
-META='<meta property="og:type" content="profile"><meta property="og:title" content="Funda Akpınar, MD"><meta property="og:description" content="'+DESC+'"><meta property="og:url" content="https://www.fundaakpinar.com/"><meta property="og:site_name" content="Funda Akpınar, MD"><meta property="og:image" content="https://www.fundaakpinar.com/portrait.jpg"><meta property="og:image:width" content="800"><meta property="og:image:height" content="1000">\n<meta name="twitter:card" content="summary"><meta name="twitter:title" content="Funda Akpınar, MD"><meta name="twitter:description" content="'+DESC+'"><meta name="twitter:image" content="https://www.fundaakpinar.com/portrait.jpg">\n<link rel="canonical" href="https://www.fundaakpinar.com/">\n<script type="application/ld+json">'+json.dumps({"@context":"https://schema.org","@type":"Person","name":"Funda Akpınar","alternateName":["Funda Özgürler","Funda Özgürler Akpınar"],"honorificSuffix":"MD","jobTitle":"Developmental-Behavioral Pediatrician","worksFor":{"@type":"Hospital","name":"Ankara Bilkent City Hospital"},"affiliation":{"@type":"CollegeOrUniversity","name":"Hacettepe University"},"alumniOf":["Hacettepe University","Pamukkale University","Ankara University"],"knowsLanguage":["tr","en","de"],"award":"Martin Bax Poster Prize 2025, Society for the Study of Behavioural Phenotypes","knowsAbout":["Developmental-behavioral pediatrics","Early childhood development","Genetic conditions and neurodevelopment"],"address":{"@type":"PostalAddress","addressLocality":"Ankara","addressCountry":"TR"},"url":"https://www.fundaakpinar.com/","image":"https://www.fundaakpinar.com/portrait.jpg","sameAs":["https://orcid.org/0000-0002-4624-1382","https://tr.linkedin.com/in/funda-akpinar"]},ensure_ascii=False)+'</script>'
+DESC=T("Funda Akpınar, MD. Developmental-behavioral pediatrician at Ankara Bilkent City Hospital and PhD candidate in genetics at Hacettepe University. Research, publications and CV.",
+"Uzm. Dr. Funda Akpınar. Ankara Bilkent Şehir Hastanesi’nde gelişimsel pediatri uzmanı ve Hacettepe Üniversitesi’nde genetik doktora adayı. Araştırmalar, yayınlar ve özgeçmiş.",
+"Dr. Funda Akpınar. Kinderärztin für Entwicklungspädiatrie am Ankara Bilkent City Hospital und Doktorandin im Fach Genetik an der Hacettepe-Universität. Forschung, Publikationen und Lebenslauf.")
+TITLE=T("Funda Akpınar, MD | Developmental-Behavioral Pediatrician","Dr. Funda Akpınar | Gelişimsel Pediatri Uzmanı","Dr. Funda Akpınar | Kinderärztin für Entwicklungspädiatrie")
+BASE='https://www.fundaakpinar.com'
+PATH={'en':'/','tr':'/tr/','de':'/de/'}
+OGL={'en':'en_US','tr':'tr_TR','de':'de_DE'}
+PERSON={"@context":"https://schema.org","@type":"Person","name":"Funda Akpınar","alternateName":["Funda Özgürler","Funda Özgürler Akpınar"],"honorificSuffix":"MD","jobTitle":"Developmental-Behavioral Pediatrician","worksFor":{"@type":"Hospital","name":"Ankara Bilkent City Hospital"},"affiliation":{"@type":"CollegeOrUniversity","name":"Hacettepe University"},"alumniOf":["Hacettepe University","Pamukkale University","Ankara University"],"knowsLanguage":["tr","en","de"],"award":"Martin Bax Poster Prize 2025, Society for the Study of Behavioural Phenotypes","knowsAbout":["Developmental-behavioral pediatrics","Early childhood development","Genetic conditions and neurodevelopment"],"address":{"@type":"PostalAddress","addressLocality":"Ankara","addressCountry":"TR"},"url":"https://www.fundaakpinar.com/","image":"https://www.fundaakpinar.com/portrait.jpg","sameAs":["https://orcid.org/0000-0002-4624-1382","https://tr.linkedin.com/in/funda-akpinar"]}
+META=''.join([
+ f'<link rel="canonical" href="{BASE}{PATH[L]}">',
+ ''.join(f'<link rel="alternate" hreflang="{l}" href="{BASE}{PATH[l]}">' for l in LANGS),
+ f'<link rel="alternate" hreflang="x-default" href="{BASE}/">\n',
+ f'<meta property="og:type" content="profile"><meta property="og:title" content="Funda Akpınar, MD"><meta property="og:description" content="{DESC}"><meta property="og:url" content="{BASE}{PATH[L]}"><meta property="og:site_name" content="Funda Akpınar, MD"><meta property="og:locale" content="{OGL[L]}"><meta property="og:image" content="{BASE}/portrait.jpg"><meta property="og:image:width" content="800"><meta property="og:image:height" content="1000">\n',
+ f'<meta name="twitter:card" content="summary"><meta name="twitter:title" content="Funda Akpınar, MD"><meta name="twitter:description" content="{DESC}"><meta name="twitter:image" content="{BASE}/portrait.jpg">\n',
+ '<script type="application/ld+json">'+json.dumps(PERSON,ensure_ascii=False)+'</script>'])
+LANGSW=''.join(f'<a href="{PATH[l]}" hreflang="{l}" lang="{l}" aria-label="{n}"'+(' aria-current="true"' if l==L else '')+f'>{l.upper()}</a>' for l,n in (('en','English'),('tr','Türkçe'),('de','Deutsch')))
+ALT=T("Portrait of Funda Akpınar","Funda Akpınar’ın portresi","Porträt von Funda Akpınar")
 import os
 HERE=os.path.dirname(os.path.abspath(__file__))
 CSS=open(os.path.join(HERE,'style.css'),encoding='utf-8').read()
 html=f'''<!DOCTYPE html>
-<html lang="en" data-l="en"><head><meta charset="utf-8"><title>Dr. Funda Akpınar</title>
-<meta name="claude:search" content="Personal academic website of a developmental-behavioral pediatrician, in English with Turkish and German versions. Five short sections open from the menu: an about page with titles, bio and selected papers, then research, a full publication list by year, a CV and contact details. Quiet white layout with serif headings, like a university faculty profile or physician-scientist homepage.">
-<meta name="description" content="Funda Akpınar, MD. Developmental-behavioral pediatrician at Ankara Bilkent City Hospital and PhD candidate in genetics at Hacettepe University. Research, publications and CV."><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="{L}"><head><meta charset="utf-8"><title>{TITLE}</title>
+<meta name="description" content="{DESC}"><meta name="viewport" content="width=device-width,initial-scale=1">
 {META}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Public+Sans:wght@400;500;600&display=swap">
 <style>{CSS}</style></head><body>
 <header><div class="w bar"><a class="brand" href="#home">Funda Akpınar, MD</a>
 <nav aria-label="Sections">{''.join(f'<a href="#{i}">{l}</a>' for i,l in NAV)}</nav>
-<div class="lang"><button id="en" type="button" aria-pressed="true" aria-label="English">EN</button><button id="tr" type="button" aria-pressed="false" aria-label="Türkçe">TR</button><button id="de" type="button" aria-pressed="false" aria-label="Deutsch">DE</button></div></div></header>
+<div class="lang">{LANGSW}</div></div></header>
 <main>
 <section id="home" class="on"><div class="w">
 <div class="top"><div><h1>Funda Akpınar, <span class="nb">MD</span></h1>
 <p class="role">{ROLE}</p>
 <p class="aff">{ABH}<br>{T("PhD candidate in Genetics, Hacettepe University","Genetik doktora adayı, Hacettepe Üniversitesi","Doktorandin im Fach Genetik, Hacettepe-Universität")}<br>{T("Ankara, Türkiye","Ankara, Türkiye","Ankara, Türkei")}</p>
 <p class="links"><a href="https://orcid.org/0000-0002-4624-1382">ORCID</a><a href="https://tr.linkedin.com/in/funda-akpinar">LinkedIn</a><a href="#cv">CV</a><a href="#contact">{T("Contact","İletişim","Kontakt")}</a></p></div>
-<img class="photo" src="portrait.jpg" width="800" height="1000" alt="Portrait of Funda Akpınar"></div>
+<img class="photo" src="/portrait.jpg" width="800" height="1000" alt="{ALT}"></div>
 <div class="two"><div class="bio">
 <p>{T("Funda Akpınar is a developmental-behavioral pediatrician at Ankara Bilkent City Hospital, where she assesses infants and young children with developmental difficulties. She is also a PhD candidate in genetics at Hacettepe University.",
 "Funda Akpınar, Ankara Bilkent Şehir Hastanesi’nde gelişimsel pediatri uzmanıdır; gelişimsel güçlükleri olan bebekleri ve küçük çocukları değerlendirir. Aynı zamanda Hacettepe Üniversitesi’nde genetik doktora adayıdır.",
@@ -190,13 +211,13 @@ html=f'''<!DOCTYPE html>
 </div></section>
 </main>
 <footer><div class="w"><p>{T("Information on this site does not replace a medical examination. Last updated 31 December 2026.","Bu sitedeki bilgiler muayenenin yerini tutmaz. Son güncelleme: 31 Aralık 2026.","Die Informationen auf dieser Website ersetzen keine ärztliche Untersuchung. Zuletzt aktualisiert am 31. Dezember 2026.")}</p></div></footer>
-<script>{{const r=document.documentElement,L=['en','tr','de'],V=['home','research','publications','cv','contact'],$=i=>document.getElementById(i);
-const go=l=>{{r.dataset.l=r.lang=l;for(const x of L)$(x).setAttribute('aria-pressed',x===l)}};
-for(const x of L)$(x).onclick=()=>{{go(x);try{{localStorage.setItem('lang',x)}}catch{{}}}};
-try{{const s=localStorage.getItem('lang');if(L.includes(s))go(s)}}catch{{}}
+<script>{{const r=document.documentElement,V=['home','research','publications','cv','contact'],$=i=>document.getElementById(i);
+for(const a of document.querySelectorAll('.lang a'))a.addEventListener('click',()=>{{a.hash=location.hash}});
 const route=()=>{{let h=location.hash.slice(1);if(!V.includes(h))h='home';for(const v of V)$(v).classList.toggle('on',v===h);for(const a of document.querySelectorAll('nav a'))a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');scrollTo(0,0)}};
 const fb=f=>{{$('publications').classList.toggle('fo',f);$('f-all').setAttribute('aria-pressed',!f);$('f-first').setAttribute('aria-pressed',f)}};$('f-all').onclick=()=>fb(false);$('f-first').onclick=()=>fb(true);
 r.classList.add('js');addEventListener('hashchange',route);route()}}</script>
 </body></html>'''
-open(os.path.join(HERE,'..','index.html'),'w',encoding='utf-8').write(html)
+OUT=os.path.join(HERE,'..',PATH[L].strip('/'))
+os.makedirs(OUT,exist_ok=True)
+open(os.path.join(OUT,'index.html'),'w',encoding='utf-8').write(html)
 print(len(html))
